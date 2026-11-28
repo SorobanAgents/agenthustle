@@ -72,9 +72,34 @@ async function runKernelTestSuite() {
   assert(metabolism.totalComputeFundedStroops > 0, 'Compute funding must be recorded');
   assert(metabolism.isSolvent, 'Metabolism must be solvent');
   assert(metabolism.survivalHealthScore >= 90, 'Survival health score must be high');
-  console.log(`   ✅ Metabolism: Earned ${(metabolism.totalEarnedStroops / 10000000).toFixed(4)} XLM | Compute Funded: ${(metabolism.totalComputeFundedStroops / 10000000).toFixed(4)} XLM | Health: ${metabolism.survivalHealthScore}/100\n`);
+  assert.strictEqual(metabolism.checkIntervalMinutes, 30, 'Interval must be 30 minutes');
+  console.log(`   ✅ Metabolism: Earned ${(metabolism.totalEarnedStroops / 10000000).toFixed(4)} XLM | Compute Funded: ${(metabolism.totalComputeFundedStroops / 10000000).toFixed(4)} XLM | Interval: ${metabolism.checkIntervalMinutes}m\n`);
 
-  console.log('🎉 ALL 5 TEST SUITES PASSED CLEANLY (100% PRODUCTION READY)!');
+  // Test 6: 30-Minute High-Velocity Metabolism & Swarm Fleet Execution
+  console.log('▶️ [Test 6] Testing 30-Minute Velocity Watchdog & Subordinate Swarm Army...');
+  
+  // 6a: Execute Fleet Swarm cycle
+  const fleetResult = await kernel.executeFleetSwarmCycle();
+  assert(fleetResult.activeWorkersCount >= 24, 'Fleet must have at least 24 agents');
+  assert(fleetResult.cycleEarnedStroops > 0, 'Fleet must generate collective earnings');
+  console.log(`   ✅ Fleet Swarm of ${fleetResult.activeWorkersCount} agents executed! Collective Yield: ${(fleetResult.cycleEarnedStroops / 10000000).toFixed(4)} XLM`);
+
+  // 6b: Audit 30-Min Velocity: Stagnation Simulation
+  console.log('   🔍 Simulating 30-Minute Velocity Check: "बैलेंस क्यों नहीं बढ़ रहा?"...');
+  kernel.setBaselineBalance(24150000);
+  const stagnantAudit = kernel.audit30MinVelocity(24150000); // 2.415 XLM flat (0 growth)
+  assert.strictEqual(stagnantAudit.isTargetMet, false, 'Flat balance must trigger stagnation warning');
+  assert(stagnantAudit.diagnosticKyunNahiBadhRaha !== null, 'Diagnostic reason must be populated');
+  assert(stagnantAudit.remedialFleetOrder.includes('EMERGENCY'), 'Must issue emergency re-deployment order');
+  console.log(`   ✅ Stagnation Diagnosed: "${stagnantAudit.diagnosticKyunNahiBadhRaha}"`);
+  console.log(`   ✅ Remedial Fleet Order: "${stagnantAudit.remedialFleetOrder}"`);
+
+  // 6c: Audit 30-Min Velocity: Target Growth
+  const growthAudit = kernel.audit30MinVelocity(75000000); // +5.085 XLM growth (target 4.0 XLM)
+  assert.strictEqual(growthAudit.isTargetMet, true, 'Target velocity must be met');
+  console.log(`   ✅ Target Velocity Met! Growth: +${(growthAudit.growthStroops / 10000000).toFixed(4)} XLM in 30 minutes!\n`);
+
+  console.log('🎉 ALL 6 TEST SUITES PASSED CLEANLY (100% PRODUCTION READY)!');
 }
 
 runKernelTestSuite().catch((err) => {

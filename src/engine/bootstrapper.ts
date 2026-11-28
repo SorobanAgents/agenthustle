@@ -89,7 +89,10 @@ export class ZeroCapitalBootstrapper {
       survivalHealthScore: 100,
       isSolvent: true,
       consecutiveSuccessfulHustles: 4,
-      activeSector: 'ARBITRAGE'
+      activeSector: 'ARBITRAGE',
+      checkIntervalMinutes: 30,
+      targetGrowthStroopsPerInterval: 40000000,
+      lastVelocityCheckTimestamp: Date.now()
     };
 
     return { steps, finalMetabolism };

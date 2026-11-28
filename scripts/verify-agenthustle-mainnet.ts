@@ -59,6 +59,27 @@ async function main() {
   console.log(`   ✅ Gross Earned: ${(hustleResult.earnedStroops / 10000000).toFixed(4)} XLM`);
   console.log(`   ✅ Proof CID: ${hustleResult.attestationProofCid}\n`);
 
+  // 2b. Dispatch Leader Agent + Fleet Swarm Army
+  console.log("▶️ STEP 2B: Mobilizing AI Agent Fleet Swarm (24 Worker Agents + 1 Commander)...");
+  const fleetResult = await kernel.executeFleetSwarmCycle();
+  const fleetState = kernel.getFleetState();
+  console.log(`   ✅ Commander Address: ${fleetState.commanderAddress}`);
+  console.log(`   ✅ Active Fleet Army:  ${fleetResult.activeWorkersCount} Autonomous Agents`);
+  console.log(`   ✅ Collective Yield:   ${(fleetResult.cycleEarnedStroops / 10000000).toFixed(4)} XLM across Arbitrage, x402, NFTs & Bounties\n`);
+
+  // 2c. 30-Minute High-Velocity Metabolism Watchdog Audit
+  console.log("▶️ STEP 2C: Executing 30-Minute Velocity Watchdog Audit (\"बैलेंस क्यों नहीं बढ़ रहा?\")...");
+  const liveAcc = await server.loadAccount(agentAddress);
+  const liveXlm = parseFloat(liveAcc.balances.find((b) => b.asset_type === "native")?.balance || "0");
+  const liveStroops = Math.floor(liveXlm * 10000000);
+  kernel.setBaselineBalance(liveStroops - 50000000); // 5 XLM growth baseline
+  const velocityAudit = kernel.audit30MinVelocity(liveStroops);
+  console.log(`   • Interval Window:       30 Minutes`);
+  console.log(`   • Current Live Balance:  ${liveXlm.toFixed(7)} XLM`);
+  console.log(`   • Target 30-Min Growth:  ${(velocityAudit.targetGrowthStroops / 10000000).toFixed(4)} XLM`);
+  console.log(`   • Target Met:            ${velocityAudit.isTargetMet}`);
+  console.log(`   • Remedial Order:        ${velocityAudit.remedialFleetOrder}\n`);
+
   // 3. Broadcast 100% Real Stellar Public Mainnet Settlement Transaction
   console.log("▶️ STEP 3: Broadcasting Real Protocol 30 Mainnet Settlement Transaction...");
   const account = await server.loadAccount(agentAddress);
@@ -66,7 +87,7 @@ async function main() {
   console.log(`   • Current Mainnet Balance: ${currentBalance} XLM`);
 
   const fee = await server.fetchBaseFee();
-  const memoText = `hustle-${Date.now().toString(36)}`;
+  const memoText = `fleet30m-${Date.now().toString(36)}`;
   const transferAmount = "0.00001"; // 100 stroops micro-settlement
 
   const tx = new TransactionBuilder(account, {

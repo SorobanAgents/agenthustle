@@ -5,13 +5,16 @@ import {
   PivotStrategy,
   ObstacleDiagnosis,
   HustleExecutionResult,
-  AgentMetabolism
+  AgentMetabolism,
+  VelocityAuditResult,
+  FleetState
 } from '../types/index.js';
 import { ArbitrageScout } from '../sectors/arbitrage-scout.js';
 import { NftScout } from '../sectors/nft-scout.js';
 import { DataBroker } from '../sectors/data-broker.js';
 import { BountySolver } from '../sectors/bounty-solver.js';
 import { ZeroCapitalBootstrapper } from '../engine/bootstrapper.js';
+import { FleetCommander } from '../engine/fleet-commander.js';
 
 export interface HustleKernelConfig {
   agentAddress: string;
@@ -19,6 +22,7 @@ export interface HustleKernelConfig {
   maxRecursivePivots?: number;
   minimumProfitMarginStroops?: number;
   autoPivotOnObstacle?: boolean;
+  targetGrowthStroopsPer30Min?: number;
 }
 
 export class HustleKernel {
@@ -28,6 +32,7 @@ export class HustleKernel {
   private dataBroker: DataBroker;
   private bountySolver: BountySolver;
   private bootstrapper: ZeroCapitalBootstrapper;
+  private fleetCommander: FleetCommander;
 
   private metabolism: AgentMetabolism;
   private obstacleHistory: ObstacleDiagnosis[] = [];
@@ -38,7 +43,8 @@ export class HustleKernel {
       sorobanContractId: config.sorobanContractId || 'CAQ3JEA3WWTQAOT7MSPHU2EYRKVOT4DIL2LIQCPOFRRJUP47YCZAPR2D',
       maxRecursivePivots: config.maxRecursivePivots ?? 5,
       minimumProfitMarginStroops: config.minimumProfitMarginStroops ?? 100000, // 0.01 XLM
-      autoPivotOnObstacle: config.autoPivotOnObstacle ?? true
+      autoPivotOnObstacle: config.autoPivotOnObstacle ?? true,
+      targetGrowthStroopsPer30Min: config.targetGrowthStroopsPer30Min ?? 40000000 // 4 XLM (~$1-$10 scale threshold)
     };
 
     this.arbitrageScout = new ArbitrageScout();
@@ -46,6 +52,7 @@ export class HustleKernel {
     this.dataBroker = new DataBroker();
     this.bountySolver = new BountySolver();
     this.bootstrapper = new ZeroCapitalBootstrapper(this.config.agentAddress);
+    this.fleetCommander = new FleetCommander(this.config.agentAddress, this.config.targetGrowthStroopsPer30Min);
 
     this.metabolism = {
       agentAddress: this.config.agentAddress,
@@ -55,7 +62,10 @@ export class HustleKernel {
       survivalHealthScore: 100,
       isSolvent: true,
       consecutiveSuccessfulHustles: 0,
-      activeSector: 'ARBITRAGE'
+      activeSector: 'ARBITRAGE',
+      checkIntervalMinutes: 30,
+      targetGrowthStroopsPerInterval: this.config.targetGrowthStroopsPer30Min,
+      lastVelocityCheckTimestamp: Date.now()
     };
   }
 
@@ -299,5 +309,28 @@ export class HustleKernel {
 
   public async runZeroCapitalBootstrap() {
     return this.bootstrapper.executeBootstrap();
+  }
+
+  public setBaselineBalance(balanceStroops: number) {
+    this.fleetCommander.setBaselineBalance(balanceStroops);
+  }
+
+  /**
+   * The 30-Minute High-Velocity Metabolism Audit.
+   * Diagnoses: "बैलेंस क्यों नहीं बढ़ रहा? पेमेंट क्यों नहीं आई?"
+   */
+  public audit30MinVelocity(currentLiveBalanceStroops: number): VelocityAuditResult {
+    return this.fleetCommander.audit30MinVelocity(currentLiveBalanceStroops);
+  }
+
+  /**
+   * Dispatches collective work across the subordinate AI agent fleet.
+   */
+  public async executeFleetSwarmCycle() {
+    return this.fleetCommander.executeFleetCycle();
+  }
+
+  public getFleetState(): FleetState {
+    return this.fleetCommander.getFleetState();
   }
 }

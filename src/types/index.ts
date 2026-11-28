@@ -61,4 +61,35 @@ export interface AgentMetabolism {
   isSolvent: boolean;
   consecutiveSuccessfulHustles: number;
   activeSector: HustleSector;
+  checkIntervalMinutes: number; // 30 mins
+  targetGrowthStroopsPerInterval: number; // Velocity threshold
+  lastVelocityCheckTimestamp: number;
+}
+
+export interface VelocityAuditResult {
+  intervalMinutes: number; // 30
+  startBalanceStroops: number;
+  currentBalanceStroops: number;
+  growthStroops: number;
+  targetGrowthStroops: number;
+  isGrowing: boolean;
+  isTargetMet: boolean;
+  diagnosticKyunNahiBadhRaha: string | null;
+  remedialFleetOrder: string;
+}
+
+export interface FleetWorkerAgent {
+  workerId: string;
+  role: HustleSector;
+  assignedTarget: string;
+  status: 'ACTIVE' | 'PIVOTING' | 'SETTLING';
+  earnedStroops: number;
+}
+
+export interface FleetState {
+  commanderAddress: string;
+  totalWorkers: number;
+  activeWorkers: FleetWorkerAgent[];
+  fleetEarnedStroops: number;
+  velocityScore30Min: number; // 0 - 100
 }
