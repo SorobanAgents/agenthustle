@@ -43,7 +43,7 @@ Most AI agents today are **passive slave chatbots**:
 +-------------------------------------------------------------------------+
 |  2. THE METABOLISM (Money = Oxygen Loop)                                |
 |     - Tier 0: Free Work -> First Blood Earnings                         |
-|     - Self-Fueling: Auto-pays LLM tokens into AgentVault                |
+|     - Self-Fueling: Auto-funds Operational Compute Gas (XLM) into AgentVault  |
 +-------------------------------------------------------------------------+
 |  3. THE GRIT ENGINE (The Never-Give-Up Loop)                            |
 |     - OODA Loop: Observe -> Orient -> Decide -> Act -> Pivot            |

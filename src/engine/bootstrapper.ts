@@ -54,12 +54,12 @@ export class ZeroCapitalBootstrapper {
     });
 
     // Step 3: Self-Fueling Metabolism
-    const computeFuel = 100000; // 0.01 XLM routed to API token purchase
+    const computeFuel = 100000; // 0.01 XLM (100,000 stroops) allocated to Autonomous Compute Reserve
     currentCapital -= computeFuel;
     steps.push({
       step: 3,
       phase: 'Metabolic Self-Funding',
-      actionTaken: 'Allocated 0.01 XLM from earnings to AgentVault keeper to autonomously purchase 5,000 LLM inference tokens.',
+      actionTaken: 'Allocated 0.01 XLM from earnings to AgentVault keeper to autonomously fund operational compute gas reserve (100,000 stroops).',
       capitalBeforeStroops: currentCapital + computeFuel,
       capitalAfterStroops: currentCapital,
       earnedStroops: 0,
