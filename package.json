@@ -1,0 +1,41 @@
+{
+  "name": "@sorobanagents/agenthustle",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "The Autonomous Hustle Kernel: Never-Quitting Self-Sustaining Digital Organism for AI Agents on Soroban & Stellar",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "agenthustle": "./dist/cli/agenthustle-cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "node test/test-kernel.js",
+    "start": "node dist/cli/agenthustle-cli.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SorobanAgents/agenthustle.git"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "ai-agents",
+    "autonomous-agents",
+    "hustle-kernel",
+    "grit",
+    "self-sustaining",
+    "metabolism",
+    "arbitrage",
+    "x402"
+  ],
+  "author": "SorobanAgents <sparkysolutions10@gmail.com>",
+  "license": "MIT",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^13.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}
