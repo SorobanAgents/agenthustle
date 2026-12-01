@@ -106,3 +106,16 @@ Explore the live interactive dashboard, obstacle injector, and metabolism monito
 
 ## 📜 License
 MIT &copy; 2026 [SorobanAgents](https://github.com/SorobanAgents)
+
+## Live Soroban Protocol 30 Deployment (Testnet)
+
+- **Contract ID:** `CDAI3I5NMLBTU4UZGCKXOL3WSC54Z4A7EOABBITL6PC7LECSYYJ2AXST`
+- **Explorer:** https://stellar.expert/explorer/testnet/contract/CDAI3I5NMLBTU4UZGCKXOL3WSC54Z4A7EOABBITL6PC7LECSYYJ2AXST
+- **SAC Token (Testnet XLM):** `CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC`
+- **WASM SHA-256:** `1aa86e2ed00980b3f42ef6d31fb59ff27c6a99538bd4f229134f3e2a8e39ed92` (27.74 KB)
+
+### Verified Live Transactions
+- `initTx`: `c26a1b51249c4d258147c0866b313e6563c18b2309920a1e628a4691800273a4`
+- `fundRewardPoolTx`: `c7a818533cf8601825daaa24faf4ac4a5d642ccb5c48d2819d5482ef4b992d7d`
+- `registerGoalTx`: `2e498bcd5fed6c72c6b429381ebbbd5457442fd8de1e56bf783b429a403e0d27`
+- `completeGoalTx`: `632669685cc92aa9f4007840b614c78f21fee1e46a9cd87366b153689389967c`

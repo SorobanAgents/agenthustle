@@ -6,3 +6,4 @@ export * from './sectors/bounty-solver.js';
 export * from './engine/bootstrapper.js';
 export * from './engine/fleet-commander.js';
 export * from './core/hustle-kernel.js';
+export * from "./soroban-adapter.js";

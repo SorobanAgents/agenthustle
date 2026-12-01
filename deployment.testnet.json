@@ -1,0 +1,16 @@
+{
+  "contractId": "CDAI3I5NMLBTU4UZGCKXOL3WSC54Z4A7EOABBITL6PC7LECSYYJ2AXST",
+  "wasmHashHex": "1aa86e2ed00980b3f42ef6d31fb59ff27c6a99538bd4f229134f3e2a8e39ed92",
+  "wasmSizeKb": "27.74",
+  "uploadTxHash": "10686a275c68313863b659a0f1e68fe13334a5345c8344c81030a4f8155613a7",
+  "createTxHash": "d61367af29370fd127b04f40616be23305381938fe5025b03d6bfca2f0b0ee7a",
+  "network": "Stellar Testnet",
+  "tokenAddress": "CDLZFC3SYJYDZT7K67VZ75HPJVIEUVNIXF47ZG2FB2RMQQVU2HHGCYSC",
+  "explorerUrl": "https://stellar.expert/explorer/testnet/contract/CDAI3I5NMLBTU4UZGCKXOL3WSC54Z4A7EOABBITL6PC7LECSYYJ2AXST",
+  "verifiedTxs": {
+    "initTx": "c26a1b51249c4d258147c0866b313e6563c18b2309920a1e628a4691800273a4",
+    "fundRewardPoolTx": "c7a818533cf8601825daaa24faf4ac4a5d642ccb5c48d2819d5482ef4b992d7d",
+    "registerGoalTx": "2e498bcd5fed6c72c6b429381ebbbd5457442fd8de1e56bf783b429a403e0d27",
+    "completeGoalTx": "632669685cc92aa9f4007840b614c78f21fee1e46a9cd87366b153689389967c"
+  }
+}

@@ -1,78 +1,96 @@
 #![cfg(test)]
 
 use super::*;
-use soroban_sdk::{testutils::Address as _, symbol_short, Address, BytesN, Env, Symbol};
+use soroban_sdk::{
+    symbol_short,
+    testutils::Address as _,
+    token::StellarAssetClient,
+    Env,
+};
 
 #[test]
-fn test_hustle_goal_lifecycle_and_pivot() {
+fn test_bonded_hustle_goal_pivot_chain_and_metabolism_sac() {
     let env = Env::default();
     env.mock_all_auths();
 
-    let contract_id = env.register(AgentHustleKernel, ());
-    let client = AgentHustleKernelClient::new(&env, &contract_id);
-
     let admin = Address::generate(&env);
+    let sponsor = Address::generate(&env);
     let agent = Address::generate(&env);
     let recipient = Address::generate(&env);
+    let treasury = Address::generate(&env);
 
-    client.initialize(&admin);
+    let sac = env.register_stellar_asset_contract_v2(admin.clone());
+    let sac_admin = StellarAssetClient::new(&env, &sac.address());
+    let token_client = token::Client::new(&env, &sac.address());
+    sac_admin.mint(&sponsor, &500_000_000);
+    sac_admin.mint(&agent, &200_000_000);
 
-    // 1. Register a new Arbitrage Goal
-    let sector = symbol_short!("ARBITRAG");
-    let target_yield: i128 = 50_000_000; // 5 XLM
-    let min_required: i128 = 10_000_000; // 1 XLM
-    let bond: i128 = 1_000_000; // 0.1 XLM
+    let contract_id = env.register(AgentHustleKernel, ());
+    let client = AgentHustleKernelClient::new(&env, &contract_id);
+    client.initialize(&admin, &sac.address(), &treasury);
+
+    client.fund_reward_pool(&sponsor, &300_000_000);
 
     let goal_id = client.register_goal(
         &agent,
-        &sector,
-        &target_yield,
-        &min_required,
-        &bond,
+        &symbol_short!("arb_xlm"),
+        &200_000_000i128,
+        &100_000_000i128,
+        &50_000_000i128,
         &recipient,
     );
-    assert_eq!(goal_id, 1);
+    assert_eq!(token_client.balance(&agent), 150_000_000);
 
-    let goal_opt = client.get_goal(&1);
-    assert!(goal_opt.is_some());
-    let goal = goal_opt.unwrap();
-    assert_eq!(goal.status, 1); // ACTIVE
-    assert_eq!(goal.attempt_count, 1);
+    let goal = client.get_goal(&goal_id).unwrap();
+    let chain_1 = client.record_obstacle_pivot(
+        &goal_id,
+        &symbol_short!("cf_403"),
+        &symbol_short!("agentpass"),
+        &goal.pivot_chain_hash,
+    );
+    assert_ne!(chain_1, goal.pivot_chain_hash);
 
-    // 2. Simulate Obstacle: Hit a 403 Anti-Bot Wall, then Pivot to AgentPass ZKP
-    let obstacle_type = symbol_short!("BOT_WALL");
-    let pivot_strategy = symbol_short!("PASS_ZKP");
-    client.record_obstacle_pivot(&1, &obstacle_type, &pivot_strategy);
+    client.fund_compute_metabolism(&agent, &20_000_000);
+    assert_eq!(token_client.balance(&treasury), 20_000_000);
 
-    let updated_goal = client.get_goal(&1).unwrap();
-    assert_eq!(updated_goal.status, 3); // PIVOTED
-    assert_eq!(updated_goal.attempt_count, 2);
+    let proof = BytesN::from_array(&env, &[8u8; 32]);
+    assert!(client.complete_goal(&goal_id, &proof, &120_000_000));
 
-    let obs = client.get_obstacle_record(&1, &1).unwrap();
-    assert_eq!(obs.obstacle_type, obstacle_type);
-    assert_eq!(obs.pivot_strategy, pivot_strategy);
+    // Recipient receives 50_000_000 returned bond + 120_000_000 reward payout
+    assert_eq!(token_client.balance(&recipient), 170_000_000);
+    let meta = client.get_metabolism(&agent);
+    assert!(meta.is_solvent);
+    assert_eq!(meta.survival_health_score, 100);
+}
 
-    // 3. Complete Goal with Proof CID and Earnings
-    let proof = BytesN::from_array(&env, &[7u8; 32]);
-    let earned: i128 = 45_000_000; // 4.5 XLM earned
-    let ok = client.complete_goal(&1, &proof, &earned);
-    assert!(ok);
+#[test]
+#[should_panic(expected = "Error(Contract, #8)")]
+fn test_tampered_pivot_chain_rejected() {
+    let env = Env::default();
+    env.mock_all_auths();
 
-    let completed_goal = client.get_goal(&1).unwrap();
-    assert_eq!(completed_goal.status, 2); // COMPLETED
-    assert_eq!(completed_goal.proof_cid, proof);
+    let admin = Address::generate(&env);
+    let agent = Address::generate(&env);
+    let treasury = Address::generate(&env);
+    let sac = env.register_stellar_asset_contract_v2(admin.clone());
+    StellarAssetClient::new(&env, &sac.address()).mint(&agent, &100_000_000);
 
-    // 4. Verify Metabolism State
-    let metabolism = client.get_metabolism(&agent);
-    assert_eq!(metabolism.total_earned_stroops, 45_000_000);
-    assert!(metabolism.is_solvent);
-    assert_eq!(metabolism.survival_health_score, 100);
+    let contract_id = env.register(AgentHustleKernel, ());
+    let client = AgentHustleKernelClient::new(&env, &contract_id);
+    client.initialize(&admin, &sac.address(), &treasury);
 
-    // 5. Fund Compute Metabolism (pay for LLM inference)
-    let compute_cost: i128 = 5_000_000; // 0.5 XLM
-    client.fund_compute_metabolism(&agent, &compute_cost);
-
-    let meta2 = client.get_metabolism(&agent);
-    assert_eq!(meta2.total_compute_funded_stroops, 5_000_000);
-    assert!(meta2.is_solvent);
+    let goal_id = client.register_goal(
+        &agent,
+        &symbol_short!("bounty"),
+        &100_000_000i128,
+        &50_000_000i128,
+        &10_000_000i128,
+        &agent,
+    );
+    client.record_obstacle_pivot(
+        &goal_id,
+        &symbol_short!("cf_403"),
+        &symbol_short!("retry"),
+        &BytesN::from_array(&env, &[99u8; 32]),
+    );
 }
