@@ -10,7 +10,7 @@
   },
   "scripts": {
     "build": "tsc",
-    "test": "node test/test-kernel.js",
+    "test": "node test/test-kernel.js && node test/test-cli-soroban.js",
     "start": "node dist/cli/agenthustle-cli.js"
   },
   "repository": {
