@@ -9,6 +9,7 @@
     "agenthustle": "./dist/cli/agenthustle-cli.js"
   },
   "scripts": {
+    "lint": "tsc --noEmit",
     "build": "tsc",
     "test": "node test/test-kernel.js",
     "start": "node dist/cli/agenthustle-cli.js"
